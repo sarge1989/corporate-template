@@ -1,0 +1,12 @@
+{
+  "name": "cpf-slide-template",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reusable CPF-branded PowerPoint slide template. Run `npm run build` to regenerate CPF-Slide-Template.pptx from build-pptx.js.",
+  "scripts": {
+    "build": "node build-pptx.js"
+  },
+  "dependencies": {
+    "pptxgenjs": "^3.12.0"
+  }
+}

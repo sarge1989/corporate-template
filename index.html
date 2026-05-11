@@ -1,0 +1,1658 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>CPF Presentation Template · Reusable Layouts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;0,900;1,300;1,400&display=swap">
+<style>
+/* ============================================================
+   CPF SLIDE TEMPLATE · v1
+   Tokens bound from brand-spec.md (CPFB Corporate Identity, Jan 2026)
+   Logo assets: logo-cpf-green.png (light slides) · logo-cpf-white.png (dark slides)
+              must ship alongside this HTML file.
+   ============================================================ */
+
+:root{
+  /* primary */
+  --cpf-green:#045941;
+  --cpf-green-rgb:4,89,65;
+  --cpf-green-deep:#034735;
+  --cpf-green-dim:#0b6b50;
+  --cpf-mint:#E8F1ED;
+  --cpf-mint-rgb:232,241,237;
+  --cpf-paper:#F3F7F4;
+  --surface:#FFFFFF;
+  --fg:#1A1A1A;
+  --fg-soft:#3A3A3A;
+  --muted:#6B6B6B;
+  --border:#D6E2DC;
+  --border-strong:#B7CDC2;
+
+  /* secondary palette (CIG p.20) */
+  --pine-green:#134F4E;
+  --turquoise:#1AA594;
+  --lime:#A5CF4C;
+  --orange:#E69324;
+  --gold:#FFE07F;
+
+  /* fonts (CIG p.21) */
+  --font-display:"Roboto",-apple-system,system-ui,sans-serif;
+  --font-body:"Roboto",-apple-system,system-ui,sans-serif;
+  --font-mono:ui-monospace,"JetBrains Mono","SF Mono",Menlo,monospace;
+
+  /* CPF key motif (abstract — replace with official artwork when available) */
+  --motif:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='xMidYMid slice'><g fill='%23034735'><rect x='-200' y='-50' width='1700' height='260' rx='130' transform='rotate(-22 700 80)'/><circle cx='1640' cy='240' r='280'/><rect x='80' y='680' width='820' height='230' rx='115' transform='rotate(14 490 795)'/><circle cx='320' cy='820' r='180'/><rect x='1240' y='800' width='820' height='200' rx='100' transform='rotate(-8 1650 900)'/><circle cx='1140' cy='540' r='90'/><rect x='400' y='320' width='420' height='150' rx='75' transform='rotate(40 610 395)'/></g></svg>");
+  --motif-light:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='xMidYMid slice'><g fill='%23045941' opacity='0.07'><rect x='-200' y='-50' width='1700' height='260' rx='130' transform='rotate(-22 700 80)'/><circle cx='1640' cy='240' r='280'/><rect x='80' y='680' width='820' height='230' rx='115' transform='rotate(14 490 795)'/><circle cx='320' cy='820' r='180'/><rect x='1240' y='800' width='820' height='200' rx='100' transform='rotate(-8 1650 900)'/><circle cx='1140' cy='540' r='90'/><rect x='400' y='320' width='420' height='150' rx='75' transform='rotate(40 610 395)'/></g></svg>");
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  width:100%;height:100%;
+  overflow:hidden;
+  background:var(--cpf-mint);
+  color:var(--fg);
+  font-family:var(--font-body);
+  font-weight:400;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+
+/* ============ Deck container + paging ============ */
+#deck{
+  position:fixed;inset:0;
+  width:1600vw; /* JS rewrites this */
+  height:100vh;
+  display:flex;flex-wrap:nowrap;
+  transition:transform .85s cubic-bezier(.77,0,.175,1);
+  z-index:1;
+  will-change:transform;
+}
+.slide{
+  /* fixed canvas — content sized by container queries (cqw/cqh) so it
+     scales correctly both on screen AND on print/PDF export */
+  width:100vw;height:100vh;
+  flex:0 0 100vw;
+  position:relative;
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  container-type:size;
+  container-name:slide;
+}
+
+/* ============ Slide variants ============ */
+.slide.light{background:var(--cpf-mint);color:var(--fg)}
+.slide.light::before{
+  content:"";position:absolute;inset:0;
+  background-image:var(--motif-light);
+  background-size:cover;
+  pointer-events:none;
+  z-index:0;
+}
+
+.slide.hero.dark{background:var(--cpf-green);color:#fff}
+.slide.hero.dark::before{
+  content:"";position:absolute;inset:0;
+  background-image:var(--motif);
+  background-size:cover;
+  pointer-events:none;
+  z-index:0;
+  opacity:.55;
+}
+
+.slide.hero.light{background:var(--cpf-mint);color:var(--fg)}
+.slide.hero.light::before{
+  content:"";position:absolute;inset:0;
+  background-image:var(--motif-light);
+  background-size:cover;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* All slide content sits above the motif */
+.slide > *{position:relative;z-index:2}
+
+/* ============ Chrome: design bar + footer ============ */
+.design-bar{
+  position:absolute;top:0;left:0;right:0;height:18px;
+  background:var(--cpf-green);
+  z-index:3;
+}
+.design-bar::after{
+  content:"";position:absolute;top:0;right:0;width:14%;height:100%;
+  background-image:var(--motif);
+  background-size:cover;
+  background-position:right center;
+  opacity:.85;
+}
+
+.slide-foot{
+  position:absolute;left:5cqw;right:5cqw;bottom:3cqh;
+  display:flex;justify-content:space-between;align-items:center;
+  font-family:var(--font-mono);font-size:.78cqw;
+  letter-spacing:.18em;text-transform:uppercase;
+  color:var(--muted);
+  z-index:3;
+}
+.slide-foot .counter{font-variant-numeric:tabular-nums}
+.slide.hero.dark .slide-foot{color:rgba(255,255,255,.65)}
+
+.logo-mark{
+  position:absolute;
+  width:auto;height:6cqh;max-height:60px;min-height:38px;
+  z-index:3;
+  user-select:none;-webkit-user-drag:none;
+}
+.logo-mark.tr{top:3cqh;right:5cqw}
+.logo-mark.br{bottom:3cqh;right:5cqw}
+.logo-mark.bl{bottom:3cqh;left:5cqw}
+
+/* ============ Type scale ============ */
+.kicker{
+  font-family:var(--font-mono);
+  font-size:.78cqw;
+  letter-spacing:.28em;
+  text-transform:uppercase;
+  color:var(--cpf-green);
+  font-weight:500;
+}
+.slide.hero.dark .kicker{color:rgba(255,255,255,.85)}
+.slide.hero.dark .kicker.lime{color:var(--lime)}
+.slide.hero.dark .kicker.gold{color:var(--gold)}
+
+.title-rule{
+  width:5.5cqw;height:3px;
+  background:var(--cpf-green);
+  margin:1.6cqh 0 2cqh;
+  border-radius:1.5px;
+}
+.slide.hero.dark .title-rule{background:#fff}
+.title-rule.lime{background:var(--lime)}
+.title-rule.orange{background:var(--orange)}
+.title-rule.turquoise{background:var(--turquoise)}
+
+.h-cover{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:5.4cqw;
+  line-height:1.02;
+  letter-spacing:-.01em;
+}
+.h-chapter{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:4.2cqw;
+  line-height:1.05;
+  letter-spacing:-.005em;
+  color:var(--cpf-green);
+}
+.h-section{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:2cqw;
+  line-height:1.18;
+  letter-spacing:-.005em;
+  color:var(--cpf-green);
+}
+.slide.hero.dark .h-section{color:#fff}
+
+.h-big-stat{
+  font-family:var(--font-display);
+  font-weight:900;
+  font-size:14cqw;
+  line-height:.9;
+  letter-spacing:-.04em;
+  font-variant-numeric:tabular-nums;
+}
+.h-quote{
+  font-family:var(--font-display);
+  font-weight:300;
+  font-style:italic;
+  font-size:3.6cqw;
+  line-height:1.25;
+  letter-spacing:-.005em;
+}
+
+.subtitle{
+  font-family:var(--font-display);
+  font-weight:300;
+  font-size:1.6cqw;
+  line-height:1.4;
+  color:rgba(255,255,255,.92);
+}
+.slide.light .subtitle,
+.slide.hero.light .subtitle{color:var(--fg-soft)}
+
+.lead{
+  font-family:var(--font-body);
+  font-weight:400;
+  font-size:1.3cqw;
+  line-height:1.55;
+  color:var(--fg-soft);
+  max-width:48em;
+}
+.body{
+  font-family:var(--font-body);
+  font-weight:300;
+  font-size:1.05cqw;
+  line-height:1.65;
+  color:var(--fg-soft);
+  max-width:54em;
+}
+.meta{
+  font-family:var(--font-mono);
+  font-size:.78cqw;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+
+/* ============ Inside-page layout: title + content area ============ */
+.frame{
+  flex:1;display:flex;flex-direction:column;
+  padding:8cqh 5cqw 8cqh 5cqw;
+  min-height:0;
+}
+.frame-header{margin-bottom:3.6cqh}
+.frame-body{flex:1;display:flex;flex-direction:column;min-height:0}
+
+/* ============ Bullets ============ */
+.bullets{
+  list-style:none;display:flex;flex-direction:column;gap:1.4cqh;
+}
+.bullets li{
+  position:relative;
+  padding-left:1.7em;
+  font-family:var(--font-body);
+  font-weight:400;
+  font-size:1.2cqw;
+  line-height:1.5;
+  color:var(--fg);
+}
+.bullets li::before{
+  content:"";
+  position:absolute;left:0;top:.55em;
+  width:.7em;height:.7em;
+  background:var(--cpf-green);
+  border-radius:1px;
+}
+.bullets.lime li::before{background:var(--lime)}
+.bullets.orange li::before{background:var(--orange)}
+.bullets.turquoise li::before{background:var(--turquoise)}
+
+/* ============ Two-column layouts ============ */
+.split-5050{display:grid;grid-template-columns:1fr 1fr;gap:4cqw;flex:1;align-items:start}
+.split-6040{display:grid;grid-template-columns:6fr 4fr;gap:4cqw;flex:1;align-items:start}
+.split-4060{display:grid;grid-template-columns:4fr 6fr;gap:4cqw;flex:1;align-items:start}
+
+/* image slot — dashed placeholder; replace with <img> for real content */
+.img-slot{
+  width:100%;
+  aspect-ratio:16/10;
+  background:var(--surface);
+  border:1.5px dashed var(--border-strong);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1cqh;
+  font-family:var(--font-mono);font-size:.85cqw;
+  letter-spacing:.22em;text-transform:uppercase;
+  color:var(--muted);
+  position:relative;
+  overflow:hidden;
+}
+.img-slot::before{
+  content:"";position:absolute;inset:8px;
+  border:1px solid var(--border);
+  pointer-events:none;
+}
+.img-slot .plus{
+  font-size:2.4cqw;font-weight:300;color:var(--border-strong);
+  letter-spacing:0;
+}
+.img-slot.tall{aspect-ratio:4/5}
+.img-slot.square{aspect-ratio:1/1}
+.img-slot.full{aspect-ratio:auto;height:100%;min-height:60cqh}
+
+.img-real{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+
+/* ============ KPI / Stat cards ============ */
+.kpi-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:0;
+  flex:1;align-content:center;
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+}
+.kpi{
+  padding:4cqh 2cqw;
+  display:flex;flex-direction:column;gap:.8cqh;
+  border-right:1px solid var(--border);
+}
+.kpi:last-child{border-right:0}
+.kpi .label{
+  font-family:var(--font-mono);
+  font-size:.78cqw;
+  letter-spacing:.24em;text-transform:uppercase;
+  color:var(--muted);
+}
+.kpi .nb{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:5.4cqw;
+  line-height:.9;
+  letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums;
+  color:var(--cpf-green);
+  margin-top:.6cqh;
+}
+.kpi .nb .unit{
+  font-family:var(--font-display);
+  font-weight:400;
+  font-size:.38em;
+  color:var(--fg-soft);
+  margin-left:.18em;
+  letter-spacing:0;
+}
+.kpi .note{
+  font-family:var(--font-body);
+  font-weight:400;
+  font-size:.95cqw;
+  line-height:1.45;
+  color:var(--fg-soft);
+  margin-top:.8cqh;
+}
+.kpi.pine .nb{color:var(--pine-green)}
+.kpi.turq .nb{color:var(--turquoise)}
+.kpi.orange .nb{color:var(--orange)}
+.kpi.lime .nb{color:#5b9a1d}
+
+/* ============ Big stat single ============ */
+.big-stat-wrap{
+  flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+  gap:3cqh;max-width:80cqw;
+}
+.big-stat-wrap .label{
+  font-family:var(--font-mono);
+  font-size:1cqw;letter-spacing:.3em;text-transform:uppercase;
+  color:rgba(255,255,255,.7);
+}
+.big-stat-wrap .nb-unit{
+  font-family:var(--font-display);
+  font-weight:300;font-size:5cqw;
+  color:rgba(255,255,255,.85);
+  letter-spacing:-.01em;
+  margin-left:.2em;
+}
+.big-stat-wrap .note{
+  font-family:var(--font-body);
+  font-weight:300;
+  font-size:1.5cqw;line-height:1.5;
+  color:rgba(255,255,255,.78);
+  max-width:36em;
+}
+
+/* ============ Comparison (two-col) ============ */
+.compare{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0;
+  flex:1;
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+}
+.compare > div{
+  padding:4cqh 3cqw;
+  display:flex;flex-direction:column;gap:1.6cqh;
+  border-right:1px solid var(--border);
+}
+.compare > div:last-child{border-right:0}
+.compare .tag{
+  font-family:var(--font-mono);
+  font-size:.78cqw;letter-spacing:.24em;text-transform:uppercase;
+  color:var(--muted);
+}
+.compare .col-title{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:2.4cqw;
+  line-height:1.1;
+  letter-spacing:-.005em;
+  margin-bottom:.4cqh;
+}
+.compare .col-title.before{color:var(--muted)}
+.compare .col-title.after{color:var(--cpf-green)}
+.compare ul{list-style:none;display:flex;flex-direction:column;gap:1.2cqh;margin-top:1.4cqh}
+.compare ul li{
+  position:relative;padding-left:1.6em;
+  font-family:var(--font-body);font-weight:400;
+  font-size:1.05cqw;line-height:1.5;color:var(--fg-soft);
+}
+.compare ul li::before{
+  content:"—";
+  position:absolute;left:0;top:0;
+  color:var(--muted);
+  font-weight:500;
+}
+.compare .col-after ul li::before{
+  content:"+";color:var(--cpf-green);
+}
+.compare .col-after ul li{color:var(--fg)}
+
+/* ============ Timeline ============ */
+.timeline{
+  flex:1;display:flex;flex-direction:column;justify-content:center;
+  padding:4cqh 0;
+}
+.timeline-rail{
+  position:relative;
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:1cqw;
+  padding-top:4cqh;
+}
+.timeline-rail::before{
+  content:"";
+  position:absolute;left:0;right:0;top:2cqh;
+  height:2px;background:var(--border-strong);
+}
+.timeline-step{
+  position:relative;
+  display:flex;flex-direction:column;gap:1.2cqh;
+  padding-top:2cqh;
+}
+.timeline-step::before{
+  content:"";
+  position:absolute;left:0;top:1.2cqh;
+  width:1.6cqh;height:1.6cqh;
+  background:var(--cpf-green);border-radius:50%;
+  border:3px solid var(--cpf-mint);
+  box-shadow:0 0 0 1.5px var(--cpf-green);
+}
+.timeline-step .yr{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:1.5cqw;
+  color:var(--cpf-green);
+  letter-spacing:-.005em;
+  font-variant-numeric:tabular-nums;
+  margin-top:.4cqh;
+}
+.timeline-step .ttl{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:1.1cqw;
+  line-height:1.25;
+  color:var(--fg);
+}
+.timeline-step .dsc{
+  font-family:var(--font-body);
+  font-weight:400;
+  font-size:.92cqw;
+  line-height:1.5;
+  color:var(--fg-soft);
+}
+
+/* ============ Pipeline (numbered steps) ============ */
+.pipeline{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:1.4cqw;
+  flex:1;align-content:center;
+}
+.pipe-step{
+  display:flex;flex-direction:column;gap:1.4cqh;
+  padding:3cqh 1.6cqw 3cqh 1.6cqw;
+  background:var(--surface);
+  border:1px solid var(--border);
+  position:relative;
+}
+.pipe-step .nb{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:1.6cqw;
+  color:var(--cpf-green);
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.005em;
+}
+.pipe-step .ttl{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:1.15cqw;
+  line-height:1.25;
+  color:var(--fg);
+}
+.pipe-step .dsc{
+  font-family:var(--font-body);
+  font-weight:400;
+  font-size:.92cqw;
+  line-height:1.5;
+  color:var(--fg-soft);
+}
+.pipe-step::after{
+  content:"›";
+  position:absolute;
+  right:-.95cqw;top:50%;transform:translateY(-50%);
+  font-family:var(--font-display);
+  font-weight:300;font-size:1.6cqw;
+  color:var(--border-strong);
+}
+.pipe-step:last-child::after{display:none}
+
+/* ============ Data table ============ */
+.data-table{
+  width:100%;border-collapse:collapse;
+  flex-shrink:0;
+  font-family:var(--font-body);
+}
+.data-table thead th{
+  text-align:left;
+  font-family:var(--font-mono);
+  font-size:.78cqw;
+  letter-spacing:.2em;text-transform:uppercase;
+  color:var(--muted);
+  font-weight:500;
+  padding:1.4cqh 1.2cqw;
+  border-bottom:2px solid var(--cpf-green);
+  background:transparent;
+}
+.data-table tbody td{
+  padding:1.6cqh 1.2cqw;
+  font-size:1.05cqw;
+  color:var(--fg);
+  border-bottom:1px solid var(--border);
+  font-weight:400;
+}
+.data-table tbody td.num{
+  font-variant-numeric:tabular-nums;
+  text-align:right;
+  font-weight:500;
+}
+.data-table tbody td.label{
+  font-weight:500;
+  color:var(--cpf-green);
+}
+.data-table tbody tr:last-child td{border-bottom:0}
+.data-table tbody tr.total td{
+  border-top:2px solid var(--cpf-green);
+  font-weight:700;
+  background:var(--cpf-paper);
+}
+
+/* ============ Org chart ============ */
+.org{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:3cqh 0;gap:0;
+}
+.org-row{
+  display:flex;justify-content:center;gap:1.4cqw;width:100%;
+  position:relative;
+}
+.org-row + .org-row{margin-top:2.4cqh;padding-top:3.2cqh}
+.org-row + .org-row::before{
+  content:"";position:absolute;
+  top:-2.4cqh;            /* start at the bottom of the previous row (top of margin) */
+  left:50%;transform:translateX(-50%);
+  width:1px;height:3.8cqh;/* span margin (2.4cqh) + into padding (1.4cqh) to reach the horizontal bar */
+  background:var(--border-strong);
+}
+.org-row.children{display:grid;grid-template-columns:repeat(4,1fr);max-width:88%}
+.org-row.children::after{
+  content:"";position:absolute;
+  top:1.4cqh;left:12.5%;right:12.5%;
+  height:1px;background:var(--border-strong);
+}
+.org-row.children .org-node::before{
+  content:"";position:absolute;
+  top:-1.8cqh;left:50%;transform:translateX(-50%);
+  width:1px;height:1.8cqh;
+  background:var(--border-strong);
+}
+.org-node{
+  position:relative;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-top:3px solid var(--cpf-green);
+  padding:1.8cqh 1.4cqw;
+  display:flex;flex-direction:column;gap:.4cqh;
+  min-width:14cqw;max-width:18cqw;
+  text-align:center;
+}
+.org-node.top{
+  border-top:0;
+  background:var(--cpf-green);
+  color:#fff;
+  min-width:22cqw;max-width:24cqw;
+  padding:2.4cqh 2cqw;
+}
+.org-node.top .role{color:rgba(255,255,255,.75)}
+.org-node.top .name{color:#fff}
+.org-node .role{
+  font-family:var(--font-mono);
+  font-size:.72cqw;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--muted);
+}
+.org-node .name{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:1.05cqw;
+  color:var(--fg);
+  line-height:1.2;
+}
+.org-node .sub{
+  font-family:var(--font-body);
+  font-weight:400;
+  font-size:.88cqw;
+  color:var(--fg-soft);
+  line-height:1.35;
+}
+
+/* ============ Sidebar bullets ============ */
+.sidebar-layout{
+  display:grid;
+  grid-template-columns:5fr 7fr;
+  gap:0;
+  flex:1;
+  align-items:stretch;
+}
+.sidebar-layout .side{
+  padding:4cqh 3cqw;
+  background:var(--cpf-green);
+  color:#fff;
+  display:flex;flex-direction:column;gap:2cqh;
+  position:relative;
+  overflow:hidden;
+}
+.sidebar-layout .side::before{
+  content:"";position:absolute;inset:0;
+  background-image:var(--motif);
+  background-size:cover;background-position:right center;
+  opacity:.45;pointer-events:none;
+}
+.sidebar-layout .side > *{position:relative;z-index:2}
+.sidebar-layout .side .kicker{color:var(--lime)}
+.sidebar-layout .side .h-section{color:#fff;font-size:2.4cqw}
+.sidebar-layout .side .body{color:rgba(255,255,255,.85)}
+.sidebar-layout .side .title-rule{background:#fff;width:4cqw}
+
+.sidebar-layout .main{
+  padding:4cqh 3cqw 4cqh 3cqw;
+  background:var(--surface);
+  display:flex;flex-direction:column;gap:2cqh;
+}
+.sidebar-layout .main .bullets li{font-size:1.1cqw}
+.sidebar-layout .main h3{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:1.4cqw;
+  color:var(--cpf-green);
+  margin-bottom:.4cqh;
+}
+
+/* ============ Quote slide ============ */
+.quote-frame{
+  flex:1;display:flex;flex-direction:column;justify-content:center;
+  padding:8cqh 8cqw;max-width:80cqw;
+  gap:3cqh;
+}
+.quote-mark{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:8cqw;line-height:.5;
+  color:rgba(255,255,255,.35);
+  margin-bottom:-4cqh;
+}
+.quote-attr{
+  display:flex;gap:1.6cqw;align-items:center;
+  margin-top:1.6cqh;
+}
+.quote-attr .who{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:1.1cqw;
+  color:#fff;
+}
+.quote-attr .role{
+  font-family:var(--font-mono);
+  font-size:.78cqw;letter-spacing:.22em;text-transform:uppercase;
+  color:rgba(255,255,255,.7);
+}
+.quote-attr .sep{
+  width:2.4cqw;height:1px;background:rgba(255,255,255,.4);
+}
+
+/* ============ Cover slide ============ */
+.cover-frame{
+  flex:1;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:0 5cqw 14cqh 5cqw;
+  gap:0;
+}
+.cover-frame .cover-tag{
+  font-family:var(--font-mono);
+  font-size:.85cqw;
+  letter-spacing:.32em;text-transform:uppercase;
+  color:rgba(255,255,255,.78);
+  margin-bottom:3cqh;
+}
+.cover-frame .title-rule{
+  background:#fff;width:7cqw;height:3px;
+  margin:2cqh 0 2.6cqh;
+}
+.cover-frame .subtitle{color:rgba(255,255,255,.92)}
+
+/* Cover bottom mint band */
+.cover-band{
+  position:absolute;left:0;right:0;bottom:0;
+  height:9cqh;background:var(--cpf-mint);
+  z-index:3;
+}
+.cover-band .band-meta{
+  position:absolute;left:5cqw;top:50%;transform:translateY(-50%);
+  font-family:var(--font-mono);font-size:.78cqw;
+  letter-spacing:.22em;text-transform:uppercase;
+  color:var(--muted);
+}
+
+/* ============ Divider slide ============ */
+.divider-frame{
+  flex:1;display:flex;flex-direction:column;justify-content:center;
+  padding:0 5cqw 0 5cqw;
+  gap:0;
+}
+.divider-frame .chapter-tag{
+  font-family:var(--font-mono);
+  font-size:.85cqw;letter-spacing:.32em;text-transform:uppercase;
+  color:var(--cpf-green);
+  margin-bottom:2cqh;
+}
+.divider-band{
+  position:absolute;left:0;right:0;bottom:0;height:24cqh;
+  background:var(--cpf-green);
+  z-index:1;
+}
+.divider-band::before{
+  content:"";position:absolute;inset:0;
+  background-image:var(--motif);
+  background-size:cover;background-position:center 30%;
+  opacity:.7;pointer-events:none;
+}
+
+/* ============ Closing slide ============ */
+.closing-frame{
+  flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:0 5cqw;gap:2.4cqh;
+  text-align:center;
+}
+.closing-frame .h-cover{font-size:7cqw}
+.closing-frame .title-rule{background:#fff;margin-inline:auto}
+.closing-contact{
+  font-family:var(--font-mono);
+  font-size:1cqw;letter-spacing:.22em;text-transform:uppercase;
+  color:rgba(255,255,255,.78);
+  display:flex;gap:3cqw;margin-top:3cqh;
+}
+.closing-contact .item{display:flex;flex-direction:column;gap:.4cqh;align-items:center}
+.closing-contact .item .lbl{opacity:.55;font-size:.72cqw}
+.closing-contact .item .val{
+  font-family:var(--font-body);
+  font-weight:300;font-size:1.05cqw;
+  letter-spacing:.04em;text-transform:none;
+  color:#fff;
+}
+
+/* ============ Full-bleed image slide ============ */
+.full-image{
+  position:absolute;inset:0;z-index:1;
+  background:var(--cpf-green-deep);
+}
+.full-image::before{
+  content:"";position:absolute;inset:0;
+  background-image:var(--motif);
+  background-size:cover;
+  opacity:.3;
+}
+.full-image.with-img{background:#000}
+.full-image .placeholder{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-mono);
+  font-size:1cqw;letter-spacing:.3em;text-transform:uppercase;
+  color:rgba(255,255,255,.4);
+}
+.full-image .img{
+  width:100%;height:100%;object-fit:cover;display:block;
+}
+.full-bleed-caption{
+  position:absolute;left:5cqw;bottom:14cqh;
+  max-width:50cqw;z-index:3;
+  background:rgba(4,89,65,.85);
+  backdrop-filter:blur(6px);
+  padding:3cqh 2.4cqw;
+  color:#fff;
+}
+.full-bleed-caption .kicker{color:var(--lime)}
+.full-bleed-caption .ttl{
+  font-family:var(--font-display);
+  font-weight:700;font-size:2cqw;line-height:1.2;
+  margin-top:.8cqh;
+}
+.full-bleed-caption .src{
+  font-family:var(--font-mono);
+  font-size:.78cqw;letter-spacing:.22em;text-transform:uppercase;
+  color:rgba(255,255,255,.7);
+  margin-top:1.4cqh;
+}
+
+/* ============ Navigation ============ */
+#nav{
+  position:fixed;left:50%;bottom:1.8cqh;transform:translateX(-50%);
+  z-index:30;
+  display:flex;gap:8px;
+  padding:8px 14px;
+  border-radius:999px;
+  background:rgba(0,0,0,.16);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
+#nav .dot{
+  width:7px;height:7px;border-radius:50%;
+  background:rgba(255,255,255,.35);
+  cursor:pointer;transition:all .3s ease;
+  border:0;padding:0;
+}
+#nav .dot:hover{background:rgba(255,255,255,.6);transform:scale(1.18)}
+#nav .dot.active{background:#fff;width:22px;border-radius:999px}
+body.light-bg #nav{background:rgba(4,89,65,.14)}
+body.light-bg #nav .dot{background:rgba(4,89,65,.35)}
+body.light-bg #nav .dot.active{background:var(--cpf-green)}
+
+#hint{
+  position:fixed;bottom:1.8cqh;right:1.6cqw;
+  z-index:30;
+  font-family:var(--font-mono);font-size:10px;
+  letter-spacing:.2em;text-transform:uppercase;
+  opacity:.42;color:#888;
+}
+
+/* ============ Overview (ESC) ============ */
+#overview{
+  position:fixed;inset:0;z-index:100;display:none;
+  background:rgba(4,71,53,.96);
+  backdrop-filter:blur(14px);
+  overflow-y:auto;padding:4cqh 4cqw;
+}
+#overview .grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:2cqh 1.4cqw;max-width:90cqw;margin:0 auto;
+}
+#overview .card{
+  cursor:pointer;border-radius:6px;overflow:hidden;
+  border:2px solid rgba(255,255,255,.15);
+  transition:border-color .2s;
+  background:#000;
+}
+#overview .card.active{border-color:rgba(255,255,255,.85)}
+#overview .card:hover{border-color:rgba(255,255,255,.6)}
+#overview .thumb{
+  width:100%;aspect-ratio:16/9;overflow:hidden;position:relative;
+  pointer-events:none;
+  background:var(--cpf-mint);
+}
+#overview .thumb-inner{
+  width:100vw;height:100vh;
+  transform:scale(.222);transform-origin:top left;
+  position:absolute;top:0;left:0;
+  pointer-events:none;
+}
+#overview .label{
+  padding:6px 10px;font-family:var(--font-mono);
+  font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+  color:#fff;opacity:.7;
+}
+
+/* ============ Print to PDF (16:9 landscape) ============
+   IMPORTANT: in the print dialog, set paper size to 1920×1080 (or
+   any 16:9 size). Letter/A4 will leave whitespace because they aren't
+   16:9. Margins should be set to "None". */
+@media print{
+  @page{size:1920px 1080px;margin:0}
+  html,body{overflow:visible;background:#fff;margin:0;padding:0;width:auto;height:auto}
+  #deck{position:static;width:auto;height:auto;display:block;transition:none;transform:none!important}
+  .slide{
+    /* Fill the actual print page. Container-type:size (set above)
+       means cqw/cqh inside the slide will scale to whatever size
+       the browser renders the page at — no more squished content. */
+    width:100vw;
+    height:100vh;
+    flex:none;
+    page-break-after:always;
+    break-after:page;
+    overflow:hidden;
+  }
+  .slide:last-child{page-break-after:auto;break-after:auto}
+  #nav,#hint,#overview{display:none!important}
+}
+
+/* ============ Small viewport fallback ============ */
+@media (max-width:900px){
+  .h-cover{font-size:9cqw}
+  .h-chapter{font-size:7cqw}
+  .h-big-stat{font-size:22cqw}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .pipeline{grid-template-columns:repeat(2,1fr)}
+  .timeline-rail{grid-template-columns:repeat(2,1fr)}
+  .org-row.children{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<div id="deck">
+
+<!-- ============================================================
+     SLIDE 1 · COVER · HERO DARK
+     CPF official cover spec: green panel + key motif + title +
+     rule + subtitle + logo bottom-right + mint footer band.
+     ============================================================ -->
+<section class="slide hero dark" data-screen-label="01 Cover">
+  <div class="cover-frame">
+    <div class="cover-tag">Central Provident Fund Board</div>
+    <h1 class="h-cover">[Presentation<br/>Title Here]</h1>
+    <div class="title-rule"></div>
+    <p class="subtitle">[Subtitle or one-line context — Roboto Light, ~32pt]</p>
+  </div>
+  <img class="logo-mark br" style="bottom:13cqh" src="logo-cpf-white.png" alt="CPF Board" />
+  <div class="cover-band">
+    <div class="band-meta">[Speaker · Department] &nbsp;·&nbsp; [Month YYYY]</div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 2 · SECTION DIVIDER · HERO LIGHT
+     Chapter cover with green motif band at the bottom 24% of page.
+     ============================================================ -->
+<section class="slide hero light" data-screen-label="02 Section divider">
+  <img class="logo-mark tr" src="logo-cpf-green.png" alt="CPF Board" />
+  <div class="divider-frame">
+    <div class="chapter-tag">Chapter 01</div>
+    <h2 class="h-chapter">[Section Title<br/>Goes Here]</h2>
+    <div class="title-rule"></div>
+    <p class="subtitle" style="color:var(--fg-soft);max-width:34em;margin-top:1cqh">[One-line description of what this section covers]</p>
+  </div>
+  <div class="divider-band"></div>
+  <div class="slide-foot" style="color:rgba(255,255,255,.7)">
+    <span>[Chapter 01]</span>
+    <span class="counter"></span>
+  </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 3 · TITLE + BULLETS · LIGHT (standard content)
+     The everyday CPF inside-page workhorse.
+     ============================================================ -->
+<section class="slide light" data-screen-label="03 Title + bullets">
+  <div class="design-bar"></div>
+  <div class="frame">
+    <header class="frame-header">
+      <div class="kicker">Section Title</div>
+      <h2 class="h-section" style="margin-top:1cqh">[Subject Heading — clear, specific, 4–10 words]</h2>
+      <div class="title-rule"></div>
+    </header>
+    <div class="frame-body">
+      <p class="lead" style="margin-bottom:3cqh">[Optional lead paragraph that sets up the bullets below. Keep it under three lines so the eye drops to the list quickly.]</p>
+      <ul class="bullets">
+        <li>[First key point — make each bullet a complete thought, not a fragment.]</li>
+        <li>[Second key point — keep parallel grammatical structure across bullets.]</li>
+        <li>[Third key point — aim for 5–9 bullets max; if more, split into two slides.]</li>
+        <li>[Fourth key point — front-load the noun so the eye scans the left edge.]</li>
+        <li>[Fifth key point — close on the most important or actionable item.]</li>
+      </ul>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <span>[Section Title]</span>
+    <span class="counter"></span>
+  </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 4 · CONTENT LEFT, IMAGE RIGHT · LIGHT
+     ============================================================ -->
+<section class="slide light" data-screen-label="04 Content left, image right">
+  <div class="design-bar"></div>
+  <div class="frame">
+    <header class="frame-header">
+      <div class="kicker">Content + Image</div>
+      <h2 class="h-section" style="margin-top:1cqh">[Subject Heading on the Left, Visual Anchor on the Right]</h2>
+      <div class="title-rule"></div>
+    </header>
+    <div class="frame-body split-6040">
+      <div style="display:flex;flex-direction:column;gap:2.4cqh">
+        <p class="lead">[Lead paragraph that introduces the visual. State the *why* the image matters, not what it depicts.]</p>
+        <ul class="bullets">
+          <li>[First supporting point related to the visual.]</li>
+          <li>[Second supporting point — keep the list short here, the image carries weight.]</li>
+          <li>[Third supporting point — most decisive takeaway.]</li>
+        </ul>
+      </div>
+      <div class="img-slot">
+        <div class="plus">+</div>
+        <div>Image · 16:10 · drop your file here</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <span>[Section Title]</span>
+    <span class="counter"></span>
+  </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 5 · IMAGE LEFT, CONTENT RIGHT · LIGHT
+     ============================================================ -->
+<section class="slide light" data-screen-label="05 Image left, content right">
+  <div class="design-bar"></div>
+  <div class="frame">
+    <header class="frame-header">
+      <div class="kicker">Image + Content</div>
+      <h2 class="h-section" style="margin-top:1cqh">[Mirror of the Previous Layout — Image First, Content Second]</h2>
+      <div class="title-rule"></div>
+    </header>
+    <div class="frame-body split-4060">
+      <div class="img-slot">
+        <div class="plus">+</div>
+        <div>Image · 16:10</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:2.4cqh">
+        <p class="lead">[Use this variant when the image is the entry point — the visual sets the context and the text elaborates.]</p>
+        <ul class="bullets">
+          <li>[First point.]</li>
+          <li>[Second point.]</li>
+          <li>[Third point.]</li>
+          <li>[Fourth point — close on takeaway.]</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <span>[Section Title]</span>
+    <span class="counter"></span>
+  </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 6 · BIG STAT · HERO DARK
+     Single number callout for a hero moment — use sparingly.
+     ============================================================ -->
+<section class="slide hero dark" data-screen-label="06 Big stat">
+  <div class="frame" style="padding:8cqh 5cqw">
+    <header class="frame-header" style="margin-bottom:auto">
+      <div class="kicker">Single-stat callout</div>
+    </header>
+    <div class="big-stat-wrap">
+      <div class="label">[Metric label · uppercase mono]</div>
+      <div style="display:flex;align-items:baseline;flex-wrap:wrap">
+        <h2 class="h-big-stat">87<span style="font-size:.45em;font-weight:300;color:rgba(255,255,255,.7);margin-left:.04em">%</span></h2>
+      </div>
+      <p class="note">[One-sentence note explaining what this number measures, the time window, and the source. Keep it factual — no superlatives.]</p>
+    </div>
+  </div>
+  <img class="logo-mark br" style="bottom:9cqh" src="logo-cpf-white.png" alt="CPF Board" />
+  <div class="slide-foot" style="color:rgba(255,255,255,.7)">
+    <span>[Section Title]</span>
+    <span class="counter"></span>
+  </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 7 · KPI DASHBOARD · LIGHT
+     ============================================================ -->
+<section class="slide light" data-screen-label="07 KPI dashboard">
+  <div class="design-bar"></div>
+  <div class="frame">
+    <header class="frame-header">
+      <div class="kicker">Key Indicators</div>
+      <h2 class="h-section" style="margin-top:1cqh">[Quarterly Performance at a Glance]</h2>
+      <div class="title-rule"></div>
+    </header>
+    <div class="frame-body">
+      <div class="kpi-grid">
+        <div class="kpi">
+          <span class="label">Metric A</span>
+          <span class="nb">4.2<span class="unit">M</span></span>
+          <span class="note">[Brief context for this metric — what it measures and the trend.]</span>
+        </div>
+        <div class="kpi pine">
+          <span class="label">Metric B</span>
+          <span class="nb">68<span class="unit">%</span></span>
+          <span class="note">[Brief context — keep all four notes the same length for visual rhythm.]</span>
+        </div>
+        <div class="kpi turq">
+          <span class="label">Metric C</span>
+          <span class="nb">$3.1<span class="unit">B</span></span>
+          <span class="note">[Brief context for this metric.]</span>
+        </div>
+        <div class="kpi orange">
+          <span class="label">Metric D</span>
+          <span class="nb">+12<span class="unit">%</span></span>
+          <span class="note">[Brief context — use orange/lime for movement indicators.]</span>
+        </div>
+      </div>
+      <p class="meta" style="margin-top:3cqh">Source: [agency name] · period [Month YYYY – Month YYYY]</p>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <span>[Section Title]</span>
+    <span class="counter"></span>
+  </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 8 · TWO-COLUMN COMPARISON · LIGHT
+     ============================================================ -->
+<section class="slide light" data-screen-label="08 Two-column comparison">
+  <div class="design-bar"></div>
+  <div class="frame">
+    <header class="frame-header">
+      <div class="kicker">Comparison</div>
+      <h2 class="h-section" style="margin-top:1cqh">[Before &amp; After — or Option A vs Option B]</h2>
+      <div class="title-rule"></div>
+    </header>
+    <div class="frame-body">
+      <div class="compare">
+        <div class="col-before">
+          <span class="tag">Before · Today</span>
+          <h3 class="col-title before">[Current state]</h3>
+          <p class="body" style="margin-top:.4cqh">[One-line characterisation of the status quo.]</p>
+          <ul>
+            <li>[First pain point or limitation.]</li>
+            <li>[Second pain point.]</li>
+            <li>[Third pain point.]</li>
+            <li>[Fourth observation.]</li>
+          </ul>
+        </div>
+        <div class="col-after">
+          <span class="tag">After · Proposed</span>
+          <h3 class="col-title after">[Proposed state]</h3>
+          <p class="body" style="margin-top:.4cqh">[One-line characterisation of the improved state.]</p>
+          <ul>
+            <li>[First benefit or improvement.]</li>
+            <li>[Second benefit.]</li>
+            <li>[Third benefit.]</li>
+            <li>[Fourth — close on the most decisive change.]</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <span>[Section Title]</span>
+    <span class="counter"></span>
+  </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 9 · TIMELINE · LIGHT
+     5-step horizontal timeline with year + title + description.
+     ============================================================ -->
+<section class="slide light" data-screen-label="09 Timeline">
+  <div class="design-bar"></div>
+  <div class="frame">
+    <header class="frame-header">
+      <div class="kicker">Timeline</div>
+      <h2 class="h-section" style="margin-top:1cqh">[Programme Milestones · 2020 to Today]</h2>
+      <div class="title-rule"></div>
+    </header>
+    <div class="frame-body">
+      <div class="timeline">
+        <div class="timeline-rail">
+          <div class="timeline-step">
+            <span class="yr">2020</span>
+            <span class="ttl">[Milestone A]</span>
+            <span class="dsc">[One-sentence description of what happened and why it mattered.]</span>
+          </div>
+          <div class="timeline-step">
+            <span class="yr">2021</span>
+            <span class="ttl">[Milestone B]</span>
+            <span class="dsc">[One-sentence description.]</span>
+          </div>
+          <div class="timeline-step">
+            <span class="yr">2023</span>
+            <span class="ttl">[Milestone C]</span>
+            <span class="dsc">[One-sentence description.]</span>
+          </div>
+          <div class="timeline-step">
+            <span class="yr">2025</span>
+            <span class="ttl">[Milestone D]</span>
+            <span class="dsc">[One-sentence description.]</span>
+          </div>
+          <div class="timeline-step">
+            <span class="yr">2026</span>
+            <span class="ttl">[Milestone E]</span>
+            <span class="dsc">[Today — close with the most recent or upcoming step.]</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <span>[Section Title]</span>
+    <span class="counter"></span>
+  </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 10 · QUOTE / TESTIMONIAL · HERO DARK
+     ============================================================ -->
+<section class="slide hero dark" data-screen-label="10 Quote">
+  <div class="quote-frame">
+    <div class="quote-mark">&#8220;</div>
+    <p class="h-quote">[A short, striking quote — under 25 words. Keep it specific and avoid corporate platitudes. Italic Roboto Light works at this size.]</p>
+    <div class="quote-attr">
+      <div class="who">[Full Name]</div>
+      <span class="sep"></span>
+      <div class="role">[Title · Department or Organisation]</div>
+    </div>
+  </div>
+  <img class="logo-mark br" style="bottom:9cqh" src="logo-cpf-white.png" alt="CPF Board" />
+  <div class="slide-foot" style="color:rgba(255,255,255,.7)">
+    <span>[Section Title]</span>
+    <span class="counter"></span>
+  </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 11 · PROCESS / PIPELINE · LIGHT
+     Numbered steps with arrow connectors.
+     ============================================================ -->
+<section class="slide light" data-screen-label="11 Process pipeline">
+  <div class="design-bar"></div>
+  <div class="frame">
+    <header class="frame-header">
+      <div class="kicker">Process</div>
+      <h2 class="h-section" style="margin-top:1cqh">[End-to-End Workflow · 5 Stages]</h2>
+      <div class="title-rule"></div>
+    </header>
+    <div class="frame-body">
+      <div class="pipeline">
+        <div class="pipe-step">
+          <span class="nb">01</span>
+          <span class="ttl">[Discover]</span>
+          <span class="dsc">[One-line description of what happens in this stage.]</span>
+        </div>
+        <div class="pipe-step">
+          <span class="nb">02</span>
+          <span class="ttl">[Design]</span>
+          <span class="dsc">[One-line description.]</span>
+        </div>
+        <div class="pipe-step">
+          <span class="nb">03</span>
+          <span class="ttl">[Build]</span>
+          <span class="dsc">[One-line description.]</span>
+        </div>
+        <div class="pipe-step">
+          <span class="nb">04</span>
+          <span class="ttl">[Deploy]</span>
+          <span class="dsc">[One-line description.]</span>
+        </div>
+        <div class="pipe-step">
+          <span class="nb">05</span>
+          <span class="ttl">[Iterate]</span>
+          <span class="dsc">[One-line description — close on the loop-back step.]</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <span>[Section Title]</span>
+    <span class="counter"></span>
+  </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 12 · DATA TABLE · LIGHT
+     ============================================================ -->
+<section class="slide light" data-screen-label="12 Data table">
+  <div class="design-bar"></div>
+  <div class="frame">
+    <header class="frame-header">
+      <div class="kicker">Data Table</div>
+      <h2 class="h-section" style="margin-top:1cqh">[Comparative Figures · Period A vs Period B]</h2>
+      <div class="title-rule"></div>
+    </header>
+    <div class="frame-body">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th class="num">[2024]</th>
+            <th class="num">[2025]</th>
+            <th class="num">Change</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="label">[Row label A]</td>
+            <td class="num">1,240</td>
+            <td class="num">1,418</td>
+            <td class="num">+14.4%</td>
+            <td>[Short note for this row]</td>
+          </tr>
+          <tr>
+            <td class="label">[Row label B]</td>
+            <td class="num">862</td>
+            <td class="num">901</td>
+            <td class="num">+4.5%</td>
+            <td>[Short note]</td>
+          </tr>
+          <tr>
+            <td class="label">[Row label C]</td>
+            <td class="num">534</td>
+            <td class="num">612</td>
+            <td class="num">+14.6%</td>
+            <td>[Short note]</td>
+          </tr>
+          <tr>
+            <td class="label">[Row label D]</td>
+            <td class="num">412</td>
+            <td class="num">386</td>
+            <td class="num">−6.3%</td>
+            <td>[Short note]</td>
+          </tr>
+          <tr class="total">
+            <td class="label">Total</td>
+            <td class="num">3,048</td>
+            <td class="num">3,317</td>
+            <td class="num">+8.8%</td>
+            <td>[Summary note]</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="meta" style="margin-top:3cqh">Source: [agency / database] · figures in [units]</p>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <span>[Section Title]</span>
+    <span class="counter"></span>
+  </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 13 · ORG CHART / HIERARCHY · LIGHT
+     One top node + 4 children. Add more rows as needed.
+     ============================================================ -->
+<section class="slide light" data-screen-label="13 Org chart">
+  <div class="design-bar"></div>
+  <div class="frame">
+    <header class="frame-header">
+      <div class="kicker">Organisation</div>
+      <h2 class="h-section" style="margin-top:1cqh">[Team Structure · As at Month YYYY]</h2>
+      <div class="title-rule"></div>
+    </header>
+    <div class="frame-body">
+      <div class="org">
+        <div class="org-row">
+          <div class="org-node top">
+            <span class="role">Lead</span>
+            <span class="name">[Top Role Title]</span>
+            <span class="sub" style="color:rgba(255,255,255,.85)">[Name or function description]</span>
+          </div>
+        </div>
+        <div class="org-row children">
+          <div class="org-node">
+            <span class="role">Lead</span>
+            <span class="name">[Sub-team A]</span>
+            <span class="sub">[Function summary]</span>
+          </div>
+          <div class="org-node">
+            <span class="role">Lead</span>
+            <span class="name">[Sub-team B]</span>
+            <span class="sub">[Function summary]</span>
+          </div>
+          <div class="org-node">
+            <span class="role">Lead</span>
+            <span class="name">[Sub-team C]</span>
+            <span class="sub">[Function summary]</span>
+          </div>
+          <div class="org-node">
+            <span class="role">Lead</span>
+            <span class="name">[Sub-team D]</span>
+            <span class="sub">[Function summary]</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <span>[Section Title]</span>
+    <span class="counter"></span>
+  </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 14 · BULLET LIST WITH SIDEBAR ACCENT · LIGHT
+     Green sidebar (with motif) on left, content panel on right.
+     ============================================================ -->
+<section class="slide light" data-screen-label="14 Sidebar bullets">
+  <div class="design-bar"></div>
+  <div class="frame" style="padding:8cqh 5cqw 8cqh 5cqw">
+    <header class="frame-header">
+      <div class="kicker">Spotlight</div>
+      <h2 class="h-section" style="margin-top:1cqh">[Sidebar-Accent Layout for Emphasis]</h2>
+      <div class="title-rule"></div>
+    </header>
+    <div class="frame-body sidebar-layout" style="border:1px solid var(--border)">
+      <div class="side">
+        <div class="kicker">Why this matters</div>
+        <h3 class="h-section">[Headline framing the takeaway]</h3>
+        <div class="title-rule"></div>
+        <p class="body">[Short paragraph that sets the stakes — what's at risk, what's the opportunity, who's affected.]</p>
+      </div>
+      <div class="main">
+        <h3>Key points</h3>
+        <ul class="bullets">
+          <li>[Bullet 1 — the most important supporting fact.]</li>
+          <li>[Bullet 2 — secondary supporting fact or example.]</li>
+          <li>[Bullet 3 — third reinforcement.]</li>
+          <li>[Bullet 4 — fourth supporting point.]</li>
+          <li>[Bullet 5 — closing recommendation or call to action.]</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <span>[Section Title]</span>
+    <span class="counter"></span>
+  </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 15 · IMAGE + CAPTION · HERO DARK (full-bleed)
+     ============================================================ -->
+<section class="slide hero dark" data-screen-label="15 Full-bleed image">
+  <div class="full-image">
+    <!-- Replace .placeholder with: <img class="img" src="your-photo.jpg" alt="..." /> -->
+    <div class="placeholder">Full-bleed image · 1920×1080 · object-fit:cover</div>
+  </div>
+  <div class="full-bleed-caption">
+    <div class="kicker">Image &amp; caption</div>
+    <div class="ttl">[Caption headline — name the place, the moment, or the takeaway.]</div>
+    <div class="src">Photo: [credit] · [year]</div>
+  </div>
+  <img class="logo-mark tr" src="logo-cpf-white.png" alt="CPF Board" style="filter:drop-shadow(0 2px 8px rgba(0,0,0,.35))" />
+  <div class="slide-foot" style="color:rgba(255,255,255,.7);z-index:4">
+    <span>[Section Title]</span>
+    <span class="counter"></span>
+  </div>
+</section>
+
+<!-- ============================================================
+     SLIDE 16 · CLOSING · HERO DARK
+     ============================================================ -->
+<section class="slide hero dark" data-screen-label="16 Thank you">
+  <div class="closing-frame">
+    <div class="kicker" style="color:var(--lime)">Thank you</div>
+    <h1 class="h-cover">[Q &amp; A]</h1>
+    <div class="title-rule"></div>
+    <p class="subtitle" style="max-width:30em">[Optional closing line — a thank-you note, a call to action, or a question to seed discussion.]</p>
+    <div class="closing-contact">
+      <div class="item">
+        <span class="lbl">Speaker</span>
+        <span class="val">[Full Name]</span>
+      </div>
+      <div class="item">
+        <span class="lbl">Email</span>
+        <span class="val">[name@cpf.gov.sg]</span>
+      </div>
+      <div class="item">
+        <span class="lbl">Department</span>
+        <span class="val">[Group · Division]</span>
+      </div>
+    </div>
+  </div>
+  <img class="logo-mark br" style="bottom:6cqh" src="logo-cpf-white.png" alt="CPF Board" />
+  <div class="slide-foot" style="color:rgba(255,255,255,.65)">
+    <span>cpf.gov.sg</span>
+    <span class="counter"></span>
+  </div>
+</section>
+
+</div><!-- /#deck -->
+
+<div id="nav"></div>
+<div id="hint">← → · ESC index · P print</div>
+
+<script>
+/* ============================================================
+   Deck navigation · counter · overview · keyboard / wheel / touch
+   ============================================================ */
+const deck = document.getElementById('deck');
+const slides = Array.from(deck.querySelectorAll('.slide'));
+const nav = document.getElementById('nav');
+const total = slides.length;
+let idx = 0, locked = false;
+
+deck.style.width = (total * 100) + 'vw';
+
+/* Build nav dots */
+slides.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.className = 'dot';
+  b.dataset.i = i;
+  b.setAttribute('aria-label', 'Slide ' + (i + 1));
+  b.onclick = () => go(i);
+  nav.appendChild(b);
+});
+
+/* Fill slide counter in every footer */
+slides.forEach((s, i) => {
+  const c = s.querySelector('.counter');
+  if (c) c.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+});
+
+function go(n) {
+  if (locked) return;
+  idx = Math.max(0, Math.min(total - 1, n));
+  deck.style.transform = 'translateX(' + (-idx * 100) + 'vw)';
+  slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+  nav.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+  const el = slides[idx];
+  const isLight = el.classList.contains('light') || (el.classList.contains('hero') && el.classList.contains('light'));
+  document.body.classList.toggle('light-bg', isLight && !el.classList.contains('dark'));
+  /* persist position */
+  try { localStorage.setItem('cpf-deck-idx', String(idx)); } catch (e) {}
+  locked = true;
+  setTimeout(() => locked = false, 700);
+}
+
+/* Restore last position */
+try {
+  const saved = parseInt(localStorage.getItem('cpf-deck-idx') || '0', 10);
+  if (!isNaN(saved) && saved >= 0 && saved < total) idx = saved;
+} catch (e) {}
+
+/* Keyboard */
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.preventDefault(); toggleOverview(); return; }
+  if (overviewOn) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ' || e.key === 'ArrowDown') go(idx + 1);
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'ArrowUp') go(idx - 1);
+  if (e.key === 'Home') go(0);
+  if (e.key === 'End') go(total - 1);
+  if (e.key === 'p' || e.key === 'P') window.print();
+});
+
+/* Wheel */
+let wheelAcc = 0, wheelTO = null;
+addEventListener('wheel', e => {
+  wheelAcc += e.deltaY + e.deltaX;
+  if (Math.abs(wheelAcc) > 60) {
+    go(idx + (wheelAcc > 0 ? 1 : -1));
+    wheelAcc = 0;
+  }
+  clearTimeout(wheelTO);
+  wheelTO = setTimeout(() => wheelAcc = 0, 150);
+}, { passive: true });
+
+/* Touch */
+let tx = 0, ty = 0;
+addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  const dy = e.changedTouches[0].clientY - ty;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(idx + (dx < 0 ? 1 : -1));
+}, { passive: true });
+
+/* ============ Overview (ESC) ============ */
+let overviewOn = false;
+const ov = document.createElement('div');
+ov.id = 'overview';
+const ovGrid = document.createElement('div');
+ovGrid.className = 'grid';
+ov.appendChild(ovGrid);
+document.body.appendChild(ov);
+
+function buildOverview() {
+  ovGrid.innerHTML = '';
+  slides.forEach((s, i) => {
+    const card = document.createElement('div');
+    card.className = 'card' + (i === idx ? ' active' : '');
+    const thumb = document.createElement('div');
+    thumb.className = 'thumb';
+    const inner = document.createElement('div');
+    inner.className = 'thumb-inner';
+    /* Clone slide content without active class so it always renders */
+    const clone = s.cloneNode(true);
+    clone.style.cssText = 'width:100cqw;height:100cqh;position:absolute;top:0;left:0;flex:none';
+    inner.appendChild(clone);
+    thumb.appendChild(inner);
+    const label = document.createElement('div');
+    label.className = 'label';
+    const lbl = s.dataset.screenLabel || ('Slide ' + (i + 1));
+    label.textContent = (i + 1) + ' / ' + total + ' · ' + lbl;
+    card.appendChild(thumb);
+    card.appendChild(label);
+    card.onclick = () => { toggleOverview(); go(i); };
+    ovGrid.appendChild(card);
+  });
+}
+
+function toggleOverview() {
+  overviewOn = !overviewOn;
+  if (overviewOn) { buildOverview(); ov.style.display = 'block'; }
+  else { ov.style.display = 'none'; }
+}
+
+/* boot */
+go(idx);
+</script>
+</body>
+</html>
